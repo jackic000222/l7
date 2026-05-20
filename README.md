@@ -123,6 +123,23 @@ python suliu_os_plugin.py   # 插件版本
 
 ## 💡 扩展开发
 
+> 💡 **核心设计理念：框架 + 插件**
+> 
+> 溯流OS 故意设计成**核心零依赖**，但完全支持你根据需求添加任何第三方依赖、数据库、API 调用等。
+> 核心只是框架，功能的丰富程度完全取决于你！
+
+### 🎯 可以扩展的方向
+
+| 扩展类型 | 推荐方案 |
+|----------|----------|
+| **真实 LLM 接入** | OpenAI API、Claude API、本地 Ollama |
+| **持久化存储** | SQLite、Redis、PostgreSQL |
+| **真实位置服务** | 系统定位 API、高德/百度地图 API |
+| **网络功能** | requests、httpx 调用各类 API |
+| **更多功能原子** | 天气、邮件、日历、智能家居控制等 |
+
+---
+
 ### 添加新的功能原子
 ```python
 register_atom(FunctionAtom(
@@ -139,6 +156,33 @@ register_atom(FunctionAtom(
 def detect_my_scene(hour, location):
     if 14 <= hour <= 17 and is_coffee_shop(location):
         return {"type": "coffee", "priority": 8}
+```
+
+### 接入真实 LLM（示例）
+
+```python
+# 你可以轻松接入 OpenAI/Claude 等真实大模型
+import openai
+
+def llm_intent_recognition(user_input):
+    response = openai.ChatCompletion.create(
+        model="gpt-4",
+        messages=[{"role": "user", "content": f"识别用户意图：{user_input}"}]
+    )
+    return response.choices[0].message.content
+```
+
+### 添加持久化数据库（示例）
+
+```python
+import sqlite3
+
+# 存储用户偏好历史，用于个性化学习
+def save_preference(user_id, atom_id, accepted):
+    conn = sqlite3.connect('suliu_os.db')
+    conn.execute('INSERT INTO preferences VALUES (?, ?, ?)', 
+                 (user_id, atom_id, accepted))
+    conn.commit()
 ```
 
 ## 🌟 项目意义
