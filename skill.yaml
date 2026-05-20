@@ -1,0 +1,82 @@
+# 溯流OS - OpenClaw 技能配置
+name: suliu-os
+version: 1.0.0
+description: 下一代情境感知操作系统原型 - 演示用完即销、反向权限控制、时空流等创新理念
+author: 社区贡献
+tags: [os, architecture, privacy, ai, demonstration]
+language: zh-CN
+
+# 入口命令
+entry:
+  command: python suliu_os.py
+  args:
+    - "--status"
+
+# 子命令
+commands:
+  status:
+    description: 显示溯流OS系统状态
+    args: ["--status"]
+  
+  run:
+    description: 执行查询
+    args: ["--run", "{query}"]
+    params:
+      query: 你的需求描述
+  
+  interactive:
+    description: 进入交互模式
+    args: ["--interactive"]
+  
+  test:
+    description: 运行系统自检
+    args: ["--test"]
+
+# 核心特性展示
+features:
+  - name: 功能原子调度
+    description: 微内核架构，所有服务都是独立原子，用完即销
+  
+  - name: 权限反向控制
+    description: 默认零权限，只返回最小必要数据，位置自动500米模糊化
+  
+  - name: 时空流界面
+    description: 时间+空间二维场景识别，自动加载对应功能
+  
+  - name: 主动意图预判
+    description: AI识别用户意图，高置信度动作自动执行
+  
+  - name: 零依赖设计
+    description: 纯Python标准库实现，所有环境均可运行
+
+# 使用示例
+examples:
+  - input: suliu-os status
+    description: 查看系统当前状态和场景
+  
+  - input: suliu-os run "今晚聚餐"
+    description: 识别聚餐需求，推荐餐厅并规划路线
+  
+  - input: suliu-os run "出差去上海"
+    description: 识别出行需求，生成行程规划
+  
+  - input: suliu-os interactive
+    description: 进入持续交互模式
+  
+  - input: suliu-os test
+    description: 运行完整自检套件
+
+# 设计理念
+philosophy:
+  - App中心化 → 情境中心化
+  - 用户找功能 → 功能找人
+  - 请求授权 → 反向控制
+  - 常驻后台 → 用完即销
+  - 信息孤岛 → 记忆孪生
+
+# 注意事项
+notes:
+  - 这是一个技术概念验证原型，不是实用工具
+  - 目的是演示下一代操作系统的设计理念
+  - 所有功能都是模拟的，不调用真实外部API
+  - 欢迎基于此项目进行扩展和二次开发
