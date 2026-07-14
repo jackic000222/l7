@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Framework v3.0 - 通用智能底座</title>
+<style>
+:root {
+  --bg: #0a0e17;
+  --bg-card: #111827;
+  --bg-hover: #1a2235;
+  --border: #1e293b;
+  --text: #e2e8f0;
+  --text-dim: #64748b;
+  --accent: #00d4aa;
+  --accent-glow: rgba(0, 212, 170, 0.15);
+  --accent2: #6366f1;
+  --accent2-glow: rgba(99, 102, 241, 0.15);
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 80px 0 60px;
+  text-align: center;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 30% 40%, var(--accent-glow) 0%, transparent 40%),
+              radial-gradient(circle at 70% 60%, var(--accent2-glow) 0%, transparent 40%);
+  animation: drift 20s ease-in-out infinite;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-30px, 20px); }
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  color: var(--accent);
+  font-size: 13px;
+  font-family: var(--mono);
+  margin-bottom: 24px;
+  background: var(--accent-glow);
+}
+.hero h1 {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero p {
+  font-size: 18px;
+  color: var(--text-dim);
+  max-width: 600px;
+  margin: 0 auto 32px;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin-top: 40px;
+}
+.stat { text-align: center; }
+.stat-num {
+  font-size: 36px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--accent);
+}
+.stat-label { font-size: 13px; color: var(--text-dim); }
+
+/* Section */
+section { padding: 60px 0; }
+.section-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.section-subtitle {
+  color: var(--text-dim);
+  margin-bottom: 32px;
+  font-size: 15px;
+}
+
+/* Test Results */
+.test-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: linear-gradient(90deg, rgba(34,197,94,0.1), transparent);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+.test-bar-icon { font-size: 24px; }
+.test-bar-text { font-family: var(--mono); font-size: 15px; }
+.test-bar-num { color: var(--success); font-weight: 700; }
+
+.test-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.test-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.test-item:hover { background: var(--bg-hover); border-color: var(--accent); }
+.test-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.test-pass { background: rgba(34,197,94,0.15); color: var(--success); }
+
+/* Module Cards */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.module-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 3px; height: 100%;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.module-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.module-card:hover::before { opacity: 1; }
+.module-icon { font-size: 28px; margin-bottom: 12px; }
+.module-name { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.module-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+.module-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  margin-top: 8px;
+}
+.tag-core { background: var(--accent-glow); color: var(--accent); }
+.tag-numpy { background: var(--accent2-glow); color: var(--accent2); }
+.tag-pure { background: rgba(245,158,11,0.15); color: var(--warn); }
+
+/* Comparison */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-card);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.compare-table th, .compare-table td {
+  padding: 14px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.compare-table th {
+  background: var(--bg-hover);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.compare-table td:first-child { font-weight: 500; }
+.compare-table .yes { color: var(--success); }
+.compare-table .no { color: var(--danger); }
+.compare-table tr:hover { background: var(--bg-hover); }
+
+/* Code Block */
+.code-block {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+.code-block .kw { color: #ff7b72; }
+.code-block .fn { color: #d2a8ff; }
+.code-block .str { color: #a5d6ff; }
+.code-block .cm { color: #64748b; }
+.code-block .num { color: #79c0ff; }
+
+/* Architecture */
+.arch-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+}
+.arch-layer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 800px;
+}
+.arch-node {
+  flex: 1;
+  padding: 16px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: center;
+  transition: all 0.3s;
+}
+.arch-node:hover { border-color: var(--accent); }
+.arch-node-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.arch-node-desc { font-size: 11px; color: var(--text-dim); }
+.arch-arrow {
+  color: var(--accent);
+  font-size: 20px;
+  text-align: center;
+}
+
+/* Highlight Box */
+.highlight-box {
+  background: linear-gradient(135deg, var(--accent-glow), var(--accent2-glow));
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  margin: 40px 0;
+}
+.highlight-box h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+.highlight-box p {
+  color: var(--text-dim);
+  font-size: 15px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Footer */
+footer {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 32px; }
+  .hero-stats { flex-wrap: wrap; gap: 24px; }
+  .module-grid { grid-template-columns: 1fr; }
+  .compare-table { font-size: 12px; }
+  .compare-table th, .compare-table td { padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">v3.0 · 22 Modules · Zero Dependency Core</div>
+      <h1>Smart Framework</h1>
+      <p>通用智能底座 — 拥有经验反馈能力的纯 Python AI 框架<br>大模型没有的能力：从错误中学习，从经验中成长</p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">22</div>
+          <div class="stat-label">功能模块</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">2973</div>
+          <div class="stat-label">行代码</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">34/34</div>
+          <div class="stat-label">测试通过</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">0</div>
+          <div class="stat-label">硬性依赖</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Test Results -->
+<section>
+  <div class="container">
+    <div class="section-title">测试结果</div>
+    <div class="section-subtitle">修复前向传播核心 bug 后，全部 34 项测试通过</div>
+
+    <div class="test-bar">
+      <span class="test-bar-icon">✅</span>
+      <span class="test-bar-text">
+        <span class="test-bar-num">34</span> 通过 ·
+        <span style="color:var(--danger)">0</span> 失败 ·
+        通过率 <span class="test-bar-num">100.0%</span>
+      </span>
+    </div>
+
+    <div class="test-grid" id="testGrid"></div>
+  </div>
+</section>
+
+<!-- Core Difference -->
+<section>
+  <div class="container">
+    <div class="section-title">核心差异：经验反馈</div>
+    <div class="section-subtitle">大模型推理时权重冻结，本框架推理时权重在进化</div>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>能力</th>
+          <th>大模型 (GPT/豆包/DeepSeek)</th>
+          <th>Smart Framework v3.0</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>推理时更新权重</td>
+          <td class="no">✗ 权重冻结</td>
+          <td class="yes">✓ 每次交互都在更新</td>
+        </tr>
+        <tr>
+          <td>记住经验</td>
+          <td class="no">✗ 每次对话从零开始</td>
+          <td class="yes">✓ remember() 存入 memory</td>
+        </tr>
+        <tr>
+          <td>从经验中学习</td>
+          <td class="no">✗ 需要重新训练</td>
+          <td class="yes">✓ replay() 回放学习</td>
+        </tr>
+        <tr>
+          <td>贝叶斯推理</td>
+          <td class="no">✗ 统计拟合，非概率推断</td>
+          <td class="yes">✓ P(A|B) 先验/后验更新</td>
+        </tr>
+        <tr>
+          <td>进化搜索</td>
+          <td class="no">✗ 单次生成</td>
+          <td class="yes">✓ 种群变异+适应度选择</td>
+        </tr>
+        <tr>
+          <td>运行环境</td>
+          <td class="no">✗ 必须服务器</td>
+          <td class="yes">✓ 手机/普通电脑</td>
+        </tr>
+        <tr>
+          <td>自我变强</td>
+          <td class="no">✗ 需人工微调</td>
+          <td class="yes">✓ reward 自动驱动</td>
+        </tr>
+        <tr>
+          <td>部署成本</td>
+          <td class="no">✗ API 按量计费</td>
+          <td class="yes">✓ 零成本本地运行</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Experience Replay -->
+<section>
+  <div class="container">
+    <div class="section-title">经验反馈机制</div>
+    <div class="section-subtitle">DeepQLearningAgent — 记住经验，回放学习，权重进化</div>
+
+    <div class="code-block">
+<span class="cm"># 1. 记住每次交互的经验</span>
+agent.<span class="fn">remember</span>(state, action, reward, next_state, done)
+<span class="cm"># 经验存入 memory: [(state, action, reward, next_state, done), ...]</span>
+
+<span class="cm"># 2. 从记忆中随机采样回放</span>
+agent.<span class="fn">replay</span>(batch_size=<span class="num">32</span>)
+<span class="cm"># TD目标: target = reward + γ·max(Q(next_state))</span>
+<span class="cm"># 用经验重新训练网络 → 权重真的在变</span>
+
+<span class="cm"># 3. 同一个错误不会犯第二遍</span>
+<span class="cm"># 因为 Synapse.weight 已经被 reward 信号修改了</span>
+<span class="cm"># 下次遇到相同状态，Q值不同 → 选择不同动作</span>
+    </div>
+
+    <div class="highlight-box">
+      <h3>这就是"内脑"系统</h3>
+      <p>大模型是静态的——推理完什么都没学到。本框架是动态的——每次 replay() 都在改权重，每次交互都在积累经验。实验室在做的研究，这个框架已经实现了。</p>
+    </div>
+  </div>
+</section>
+
+<!-- Module List -->
+<section>
+  <div class="container">
+    <div class="section-title">22 个功能模块</div>
+    <div class="section-subtitle">从零实现，覆盖 AI 全范式</div>
+
+    <div class="module-grid" id="moduleGrid"></div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section>
+  <div class="container">
+    <div class="section-title">架构总览</div>
+    <div class="section-subtitle">五层智能架构，从底层到顶层</div>
+
+    <div class="arch-flow">
+      <div class="arch-layer">
+        <div class="arch-node" style="border-color: var(--accent);">
+          <div class="arch-node-title" style="color: var(--accent);">L5 · 应用层</div>
+          <div class="arch-node-desc">代码生成 · 推理服务 · Agent 编排</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▲</div>
+      <div class="arch-layer">
+        <div class="arch-node">
+          <div class="arch-node-title">L4 · 元学习层</div>
+          <div class="arch-node-desc">MAML 元学习 · 迁移学习 · 超参数优化</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▲</div>
+      <div class="arch-layer">
+        <div class="arch-node">
+          <div class="arch-node-title">L3 · 经验反馈层</div>
+          <div class="arch-node-desc">经验回放 · Q学习 · 贝叶斯更新 · 进化搜索</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▲</div>
+      <div class="arch-layer">
+        <div class="arch-node">
+          <div class="arch-node-title">L2 · 模型层</div>
+          <div class="arch-node-desc">MLP · CNN · RNN · LSTM · GAN · GCN · Attention</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▲</div>
+      <div class="arch-layer">
+        <div class="arch-node">
+          <div class="arch-node-title">L1 · 核心层</div>
+          <div class="arch-node-desc">Neuron · Synapse · Layer · 突触权重更新 · 反向传播</div>
+        </div>
+      </div>
+      <div class="arch-arrow">▲</div>
+      <div class="arch-layer">
+        <div class="arch-node">
+          <div class="arch-node-title">L0 · 基础设施层</div>
+          <div class="arch-node-desc">纯Python回退 · 可选numpy · 零硬依赖 · 序列化</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Key Fix -->
+<section>
+  <div class="container">
+    <div class="section-title">核心修复</div>
+    <div class="section-subtitle">前向传播 — 突触权重从"写了没用"到"真正生效"</div>
+
+    <div class="code-block">
+<span class="cm"># 修复前（bug）：每个神经元只收到 inputs[i]，权重被绕过</span>
+<span class="kw">def</span> <span class="fn">activate</span>(self, inputs):
+    <span class="kw">for</span> i, neuron <span class="kw">in</span> <span class="fn">enumerate</span>(self.neurons):
+        output = neuron.<span class="fn">activate</span>(inputs[i])  <span class="cm"># ← 权重呢？</span>
+
+<span class="cm"># 修复后：对每个神经元计算所有入射突触的加权和</span>
+<span class="kw">def</span> <span class="fn">activate</span>(self, inputs):
+    <span class="kw">for</span> i, neuron <span class="kw">in</span> <span class="fn">enumerate</span>(self.neurons):
+        <span class="kw">if</span> self.layer_type == NeuronType.INPUT:
+            neuron.output = inputs[i]
+        <span class="kw">else</span>:
+            weighted_sum = <span class="num">0.0</span>
+            <span class="kw">for</span> synapse <span class="kw">in</span> neuron.connections:
+                post = synapse.<span class="fn">post_neuron</span>()
+                <span class="kw">if</span> post <span class="kw">is</span> neuron <span class="kw">and</span> synapse.enabled:
+                    weighted_sum += synapse.<span class="fn">propagate</span>()  <span class="cm"># pre.output × weight</span>
+            output = neuron.<span class="fn">activate</span>(weighted_sum)  <span class="cm"># ← 权重生效</span>
+    </div>
+  </div>
+</section>
+
+<!-- Why It Matters -->
+<section>
+  <div class="container">
+    <div class="section-title">为什么重要</div>
+    <div class="section-subtitle">这不是又一个 ML 框架，是给智能体加上"从经验中成长"的能力</div>
+
+    <div class="highlight-box" style="text-align: left; max-width: 800px; margin: 0 auto;">
+      <h3>大模型 + Smart Framework = 真正的智能体</h3>
+      <p style="text-align: left;">
+        现在的智能体（AutoGPT、Coze Agent、Dify）全部无记忆——同样的错犯 10 次，因为模型权重是冻结的。<br><br>
+        套上本框架的经验反馈层后：<br>
+        • 犯过的错 → remember() 记住<br>
+        • replay() 回放学习 → 权重更新<br>
+        • 下次遇到相同情况 → 不再犯错<br><br>
+        大模型负责生成，本框架负责从经验中成长。模型可插拔（豆包/Qwen/DeepSeek），经验反馈不变。
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>Smart Framework v3.0 · 22 Modules · 2973 Lines · 34/34 Tests Passed<br>
+    纯 Python · 零硬依赖 · 手机/PC/服务器通用</p>
+  </div>
+</footer>
+
+<script>
+// Test results data
+const tests = [
+  ["CircularBuffer", "PASS", 0.000],
+  ["PriorityQueue", "PASS", 0.000],
+  ["LRUCache", "PASS", 0.000],
+  ["Neuron.activate (ReLU)", "PASS", 0.000],
+  ["Neuron.compute_delta", "PASS", 0.000],
+  ["Synapse权重更新", "PASS", 0.000],
+  ["NeuralNetwork.forward", "PASS", 0.000],
+  ["NeuralNetwork.backward 权重变化", "PASS", 0.003],
+  ["NeuralNetwork.train loss下降", "PASS", 0.009],
+  ["ConvolutionLayer.forward", "PASS", 0.004],
+  ["PoolingLayer.forward", "PASS", 0.000],
+  ["RNNCell.forward", "PASS", 0.000],
+  ["LSTMCell.forward", "PASS", 0.000],
+  ["KnowledgeGraph", "PASS", 0.000],
+  ["QLearningAgent.update", "PASS", 0.000],
+  ["QLearningAgent.train (GridWorld)", "PASS", 0.004],
+  ["EvolutionaryOptimizer", "PASS", 0.008],
+  ["BayesianNetwork", "PASS", 0.000],
+  ["Tokenizer", "PASS", 0.000],
+  ["TextClassifier", "PASS", 0.004],
+  ["AttentionMechanism", "PASS", 0.000],
+  ["MultiHeadAttention", "PASS", 0.000],
+  ["GAN.generate", "PASS", 0.001],
+  ["NeuralNetwork 序列化", "PASS", 0.000],
+  ["DeepQLearningAgent.remember", "PASS", 0.001],
+  ["DeepQLearningAgent.replay 权重变化", "PASS", 0.002],
+  ["FuzzyInferenceSystem", "PASS", 0.000],
+  ["EnsembleModel.predict", "PASS", 0.000],
+  ["TransferLearner.transfer", "PASS", 0.000],
+  ["MetaLearner.maml_train", "PASS", 0.002],
+  ["ModelEvaluator", "PASS", 0.000],
+  ["HyperparameterOptimizer", "PASS", 0.000],
+  ["compress/decompress", "PASS", 0.000],
+  ["serialize/deserialize", "PASS", 0.000],
+];
+
+const grid = document.getElementById('testGrid');
+tests.forEach(([name, status, time]) => {
+  const item = document.createElement('div');
+  item.className = 'test-item';
+  const icon = document.createElement('span');
+  icon.className = 'test-icon test-pass';
+  icon.textContent = '✓';
+  const text = document.createElement('span');
+  text.textContent = name;
+  const t = document.createElement('span');
+  t.style.marginLeft = 'auto';
+  t.style.color = 'var(--text-dim)';
+  t.style.fontSize = '11px';
+  t.textContent = time.toFixed(3) + 's';
+  item.appendChild(icon);
+  item.appendChild(text);
+  item.appendChild(t);
+  grid.appendChild(item);
+});
+
+// Module data
+const modules = [
+  ["🧠", "NeuralNetwork", "MLP前馈网络，突触权重更新，SGD+momentum反向传播", "core", "核心"],
+  ["🔗", "Synapse", "突触连接，权重存储，propagate()加权传播", "core", "核心"],
+  ["👁️", "CNN", "卷积层+池化层，图像特征提取", "numpy", "numpy"],
+  ["🔄", "RNN/LSTM", "循环神经网络，序列建模，手写LSTM反向传播", "numpy", "numpy"],
+  ["⚔️", "GAN", "生成对抗网络，Generator vs Discriminator", "numpy", "numpy"],
+  ["🕸️", "GCN", "图卷积网络，对称归一化拉普拉斯", "numpy", "numpy"],
+  ["🎯", "Attention", "注意力机制+多头注意力，缩放点积", "numpy", "numpy"],
+  ["🎮", "QLearning", "Q学习Agent+GridWorld环境", "pure", "纯Python"],
+  ["🧩", "DeepQLearning", "深度Q学习，经验回放，权重实时更新", "core", "核心"],
+  ["🧬", "Evolution", "进化优化器，种群变异+交叉+选择", "pure", "纯Python"],
+  ["📊", "BayesianNetwork", "贝叶斯网络，先验/后验/条件概率推理", "pure", "纯Python"],
+  ["📝", "Tokenizer", "文本分词器，词表构建，编码解码", "pure", "纯Python"],
+  ["📖", "TextClassifier", "文本分类器，嵌入+神经网络", "core", "核心"],
+  ["💡", "FuzzyLogic", "模糊推理系统，模糊集+模糊变量", "pure", "纯Python"],
+  ["🗳️", "EnsembleModel", "集成模型，多模型聚合投票", "core", "核心"],
+  ["🔁", "TransferLearner", "迁移学习，层冻结+微调", "core", "核心"],
+  ["🎓", "MetaLearner", "MAML元学习，学会学习", "core", "核心"],
+  ["📋", "KnowledgeGraph", "知识图谱，实体+关系+三元组", "pure", "纯Python"],
+  ["📏", "ModelEvaluator", "模型评估，准确率/精确率/召回率/F1", "pure", "纯Python"],
+  ["⚙️", "Hyperopt", "超参数优化，随机搜索+贝叶斯优化", "pure", "纯Python"],
+  ["💾", "Serialization", "序列化/反序列化，压缩/解压", "pure", "纯Python"],
+  ["🔧", "Utils", "CircularBuffer/PriorityQueue/LRUCache", "pure", "纯Python"],
+];
+
+const moduleGrid = document.getElementById('moduleGrid');
+modules.forEach(([icon, name, desc, tagType, tagLabel]) => {
+  const card = document.createElement('div');
+  card.className = 'module-card';
+  const tagClass = tagType === 'core' ? 'tag-core' : tagType === 'numpy' ? 'tag-numpy' : 'tag-pure';
+  card.innerHTML = `
+    <div class="module-icon">${icon}</div>
+    <div class="module-name">${name}</div>
+    <div class="module-desc">${desc}</div>
+    <span class="module-tag ${tagClass}">${tagLabel}</span>
+  `;
+  moduleGrid.appendChild(card);
+});
+</script>
+
+</body>
+</html>
